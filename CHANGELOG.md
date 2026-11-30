@@ -12,6 +12,7 @@ This project is a maintained fork of [frlequ/homeassistant-mojelektro](https://g
 - `Agreed power charge` (EUR, no VAT): the agreed power times each block's monthly power price, for the blocks that occur in the month only (block 1 does not in the lower season, block 5 not in the higher one). A fixed monthly amount, so it is whole from the first day. A user with no agreed power is billed on the reached peak instead (attribute `basis`). `Excess power charge` (EUR): weighting factor x power price x excess power, which the network operator bills only if the agreed power was changed. Prices are the Energy Agency's 2026 table for user groups 0-4; January and February 2027 reuse them and are flagged estimated; months with no table give no charge. The energy part is left out: net metering nets it on the bill
 - new option: network-charge user group (0-4, default 0 = households), in setup and under Configure
 - the data coordinator is created when the entry loads and shared through `entry.runtime_data`
+- a token the API refuses is reported as invalid (the reconnect prompt) only after the refusals have lasted an hour with no successful request between; a single refusal (one on 2026-11-27 stopped the main sensors although the token still worked) is now a normal update failure and polling continues
 
 ## [0.3.8] - 2026-11-17
 

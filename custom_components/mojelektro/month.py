@@ -43,7 +43,9 @@ class MonthCoordinator(DataUpdateCoordinator[MonthData]):
         try:
             blocks = await self._api.get_energy_intervals(first, today)
         except MojElektroAuthError as err:
-            raise ConfigEntryAuthFailed("Moj Elektro authentication failed") from err
+            if self._api.auth_failure_confirmed():
+                raise ConfigEntryAuthFailed("Moj Elektro authentication failed") from err
+            raise UpdateFailed(f"{err}; token kept until refusals last an hour") from err
         except MojElektroError as err:
             raise UpdateFailed(str(err)) from err
         return build_month(first, blocks, READING_IMPORT, READING_EXPORT)

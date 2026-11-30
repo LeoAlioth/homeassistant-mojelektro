@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 import json
 import aiohttp
 import logging
+import time
 
 from .const import SETUP_TAG_15_ARRAY, SETUP_TAG_ARRAY, READING_TYPE_ARRAY, SETUP_TAG_BLOCKS_ARRAY
 from .hourly import READING_EXPORT, READING_IMPORT
@@ -11,6 +12,10 @@ from .tariff import network_tariff_block
 _LOGGER = logging.getLogger(__name__)
 
 RATE_LIMIT_RETRIES = 5
+# The API now and then refuses a valid token for a moment (one 401/403 on
+# 2026-11-27 while the same token kept working); report the token as invalid
+# only once requests have been refused for this long with no success between.
+AUTH_FAILURE_GRACE = 3600
 
 
 class MojElektroError(Exception):
@@ -42,6 +47,15 @@ class MojElektroApi:
         self.cacheOK = False
         self.last_data = None
         self.first_load = None
+        self._auth_refused_since = None
+
+
+    def auth_failure_confirmed(self, now=None):
+        """Record a refused request; True once refusals have lasted AUTH_FAILURE_GRACE."""
+        now = time.monotonic() if now is None else now
+        if self._auth_refused_since is None:
+            self._auth_refused_since = now
+        return now - self._auth_refused_since >= AUTH_FAILURE_GRACE
 
 
     async def validate_token(self):
@@ -97,6 +111,7 @@ class MojElektroApi:
     async def _read_interval_blocks(self, response):
         """Turn one meter-readings response into its interval blocks."""
         if response.status == 200:
+            self._auth_refused_since = None
             data = await response.json()
             _LOGGER.debug("Received meter readings for %s", self.meter_id)
             interval_blocks = data.get("intervalBlocks", [])
@@ -423,6 +438,7 @@ class MojElektroApi:
         try:
             async with self.session.get(url, headers=headers) as response:
                 if response.status == 200:
+                    self._auth_refused_since = None
                     return await response.json()
                 if response.status in (401, 403):
                     raise MojElektroAuthError(

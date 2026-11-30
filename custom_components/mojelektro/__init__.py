@@ -180,7 +180,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         try:
             return await api.getData()
         except MojElektroAuthError as err:
-            raise ConfigEntryAuthFailed("Moj Elektro authentication failed") from err
+            if api.auth_failure_confirmed():
+                raise ConfigEntryAuthFailed("Moj Elektro authentication failed") from err
+            raise UpdateFailed(f"{err}; token kept until refusals last an hour") from err
         except MojElektroError as err:
             raise UpdateFailed(str(err)) from err
         except Exception as err:
