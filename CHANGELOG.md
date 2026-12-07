@@ -13,7 +13,7 @@ This project is a maintained fork of [frlequ/homeassistant-mojelektro](https://g
 - new option: network-charge user group (0-4, default 0 = households), in setup and under Configure
 - the data coordinator is created when the entry loads and shared through `entry.runtime_data`
 - a token the API refuses is reported as invalid (the reconnect prompt) only after the refusals have lasted an hour with no successful request between; a single refusal (one on 2026-11-27 stopped the main sensors although the token still worked) is now a normal update failure and polling continues
-- an agreed power of 0 kW counts as not set (a new user before the operator assigns the blocks): the agreed-power sensors read unknown, headroom and excess show unknown, and the agreed power charge uses the reached peak, instead of every interval counting as over a 0 kW limit
+- an agreed power of 0 kW (also sent as text, "0" or "0.0") counts as not set (a new user before the operator assigns the blocks): the agreed-power sensors read unknown, headroom and excess show unknown, and the agreed power charge uses the reached peak, instead of every interval counting as over a 0 kW limit
 
 ## [0.3.8] - 2026-11-17
 

@@ -33,6 +33,17 @@ class MojElektroRequestError(MojElektroError):
 class MojElektroConnectionError(MojElektroError):
     """The API could not be reached or returned a server error."""
 
+def _agreed_kw(value):
+    """An agreed power in kW, or None when it is not set: 0 (also "0" / "0.0" -
+    a new user before the operator assigns the blocks), missing or not a number,
+    so headroom and excess show unknown."""
+    try:
+        kw = float(value)
+    except (TypeError, ValueError):
+        return None
+    return kw if kw > 0 else None
+
+
 class MojElektroApi:
     """Class to interact with the MojElektro API."""
 
@@ -485,10 +496,8 @@ class MojElektroApi:
                 continue
 
             if moca.get("veljavnost") and datum_od <= current_date <= datum_do:
-                # 0 kW = not set (a new user before the operator assigns the
-                # blocks): None, so headroom and excess show unknown.
                 return {
-                    f"casovni_blok_{i}": moca.get(f"casovniBlok{i}") or None
+                    f"casovni_blok_{i}": _agreed_kw(moca.get(f"casovniBlok{i}"))
                     for i in range(1, 6)
                 }
 
