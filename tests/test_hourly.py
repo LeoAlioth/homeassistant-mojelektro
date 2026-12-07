@@ -53,8 +53,8 @@ def test_hours_after_the_last_complete_one_wait_for_more_data():
 
 
 def test_a_gap_inside_the_data_is_kept_with_what_it_has():
-    values = [1.0] * 4 + [1.0] * 3 + [1.0] * 4
-    block = quarter_hours("2026-01-15T00:15:00+01:00", values)
+    block = quarter_hours("2026-01-15T00:15:00+01:00", [1.0] * 12)
+    del block["intervalReadings"][5]  # the middle hour misses a quarter
     hours = hourly_kwh([block], READING_IMPORT)
     assert hours[utc(2026, 1, 15, 0)] == 3.0 and len(hours) == 3
 
