@@ -485,8 +485,10 @@ class MojElektroApi:
                 continue
 
             if moca.get("veljavnost") and datum_od <= current_date <= datum_do:
+                # 0 kW = not set (a new user before the operator assigns the
+                # blocks): None, so headroom and excess show unknown.
                 return {
-                    f"casovni_blok_{i}": moca.get(f"casovniBlok{i}")
+                    f"casovni_blok_{i}": moca.get(f"casovniBlok{i}") or None
                     for i in range(1, 6)
                 }
 
